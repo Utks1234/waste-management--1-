@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoVision - Smart Waste Management</title>
+
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --primary: #1b4332;
+    --secondary: #2d6a4f;
+    --accent: #40916c;
+    --highlight: #95d5b2;
+    --background: #f8f9fa;
+    --text-secondary: #555;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* Hero */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e6f4ea, #cde3d7);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(149,213,178,0.3) 0%, transparent 70%);
+    animation: rotate 30s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+}
+
+.hero h1 {
+    font-size: 4rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.hero p {
+    font-size: 1.3rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+.btn {
+    padding: 12px 25px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Calculator */
+.calculator-section {
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    text-align: center;
+}
+
+.calculator-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    background: white;
+    color: black;
+    padding: 2rem;
+    border-radius: 20px;
+}
+
+.calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.calculator-item input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    text-align: center;
+}
+
+.calculator-result {
+    margin-top: 2rem;
+}
+
+/* Recycling */
+.recycling-guide {
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.material-btn {
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 25px;
+    border: 2px solid var(--accent);
+    background: white;
+    cursor: pointer;
+}
+
+.material-btn.active {
+    background: var(--accent);
+    color: white;
+}
+
+.material-info {
+    display: none;
+    margin-top: 2rem;
+}
+
+.material-info.active {
+    display: block;
+}
+
+/* Newsletter */
+.newsletter-section {
+    padding: 4rem 2rem;
+    background: var(--background);
+    text-align: center;
+}
+
+.newsletter-form input {
+    padding: 10px;
+    width: 250px;
+}
+
+.newsletter-form button {
+    padding: 10px 20px;
+    background: var(--primary);
+    color: white;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Greenovators</h1>
+        <p>Smart Waste Management for a Sustainable Future</p>
+        <button class="btn">Learn More</button>
+    </div>
+</section>
+
+<!-- Calculator -->
+<section class="calculator-section">
+    <h2>Waste Impact Calculator</h2>
+    <div class="calculator-container">
+        <div class="calculator-grid">
+            <div class="calculator-item">
+                <label>Plastic (kg)</label>
+                <input type="number" id="plastic" value="0">
+            </div>
+            <div class="calculator-item">
+                <label>Paper (kg)</label>
+                <input type="number" id="paper" value="0">
+            </div>
+            <div class="calculator-item">
+                <label>Metal (kg)</label>
+                <input type="number" id="metal" value="0">
+            </div>
+            <div class="calculator-item">
+                <label>Organic (kg)</label>
+                <input type="number" id="organic" value="0">
+            </div>
+        </div>
+
+        <div class="calculator-result">
+            <h3>Carbon Footprint</h3>
+            <div id="carbon-result">0 kg CO₂</div>
+            <div>Equivalent to driving <span id="km-result">0</span> km</div>
+        </div>
+    </div>
+</section>
+
+<!-- Recycling -->
+<section class="recycling-guide">
+    <h2>Recycling Guide</h2>
+
+    <button class="material-btn active" onclick="showMaterial('plastic', event)">Plastic</button>
+    <button class="material-btn" onclick="showMaterial('paper', event)">Paper</button>
+    <button class="material-btn" onclick="showMaterial('metal', event)">Metal</button>
+    <button class="material-btn" onclick="showMaterial('glass', event)">Glass</button>
+
+    <div id="plastic-info" class="material-info active">
+        <p>Recycle plastic properly by rinsing containers and separating types.</p>
+    </div>
+
+    <div id="paper-info" class="material-info">
+        <p>Keep paper clean and dry before recycling.</p>
+    </div>
+
+    <div id="metal-info" class="material-info">
+        <p>Rinse metal cans and crush if possible.</p>
+    </div>
+
+    <div id="glass-info" class="material-info">
+        <p>Remove lids and separate by color.</p>
+    </div>
+</section>
+
+<!-- Newsletter -->
+<section class="newsletter-section">
+    <h2>Stay Updated</h2>
+    <form class="newsletter-form" onsubmit="return false;">
+        <input type="email" placeholder="Your email" required>
+        <button type="submit">Subscribe</button>
+    </form>
+</section>
+
+<script>
+function showMaterial(material, event) {
+    document.querySelectorAll('.material-info').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.material-btn').forEach(el => el.classList.remove('active'));
+
+    document.getElementById(material + '-info').classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+function calculateImpact() {
+    const plastic = parseFloat(document.getElementById('plastic').value) || 0;
+    const paper = parseFloat(document.getElementById('paper').value) || 0;
+    const metal = parseFloat(document.getElementById('metal').value) || 0;
+    const organic = parseFloat(document.getElementById('organic').value) || 0;
+
+    const carbon = (plastic*3.5)+(paper*1.5)+(metal*2.5)+(organic*0.5);
+    document.getElementById('carbon-result').textContent = carbon.toFixed(1) + " kg CO₂";
+    document.getElementById('km-result').textContent = (carbon/0.2).toFixed(1);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", calculateImpact);
+    });
+});
+</script>
+
+</body>
+</html>

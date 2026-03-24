@@ -1,0 +1,573 @@
+{% extends 'base.html' %}
+
+{% block title %}EcoVision - Smart Waste Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section Enhanced */
+    .hero {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(149, 213, 178, 0.3) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .hero-content {
+        max-width: 900px;
+        position: relative;
+        z-index: 2;
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 4.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        line-height: 1.1;
+    }
+
+    .hero h1 span {
+        color: var(--accent);
+        position: relative;
+    }
+
+    .hero h1 span::after {
+        content: '';
+        position: absolute;
+        bottom: 5px;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        background: var(--highlight);
+        z-index: -1;
+        transform: skewX(-10deg);
+    }
+
+    .hero p {
+        font-size: 1.4rem;
+        color: var(--text-secondary);
+        margin-bottom: 2.5rem;
+        line-height: 1.8;
+    }
+
+    .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        margin-top: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .hero-stat {
+        text-align: center;
+    }
+
+    .hero-stat-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        color: var(--primary);
+        font-weight: 700;
+    }
+
+    .hero-stat-label {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* Waste Calculator Section */
+    .calculator-section {
+        padding: 5rem 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    .calculator-section .section-title,
+    .calculator-section .section-subtitle {
+        color: white;
+    }
+
+    .calculator-section .section-subtitle {
+        opacity: 0.9;
+    }
+
+    .calculator-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 25px;
+        padding: 3rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .calculator-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .calculator-item {
+        text-align: center;
+    }
+
+    .calculator-item label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .calculator-item input {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid #eee;
+        border-radius: 15px;
+        font-size: 1.2rem;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .calculator-item input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(64, 145, 108, 0.1);
+    }
+
+    .calculator-result {
+        background: var(--background);
+        border-radius: 15px;
+        padding: 2rem;
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+    .calculator-result h3 {
+        color: var(--primary);
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .calculator-result .result-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .calculator-result .result-unit {
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+    }
+
+    .calculator-result .result-impact {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ddd;
+        color: var(--text-secondary);
+    }
+
+    /* Interactive Recycling Guide */
+    .recycling-guide {
+        padding: 5rem 2rem;
+    }
+
+    .material-categories {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 3rem;
+    }
+
+    .material-btn {
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        border: 2px solid var(--accent);
+        background: white;
+        color: var(--primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .material-btn:hover,
+    .material-btn.active {
+        background: var(--accent);
+        color: white;
+    }
+
+    .material-btn i {
+        font-size: 1.2rem;
+    }
+
+    .material-info {
+        max-width: 800px;
+        margin: 0 auto;
+        display: none;
+    }
+
+    .material-info.active {
+        display: block;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .material-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .material-card h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .material-card h3 i {
+        font-size: 2rem;
+        color: var(--accent);
+    }
+
+    .do-dont {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 1.5rem;
+    }
+
+    .do-list, .dont-list {
+        padding: 1.5rem;
+        border-radius: 15px;
+    }
+
+    .do-list {
+        background: rgba(64, 145, 108, 0.1);
+    }
+
+    .dont-list {
+        background: rgba(220, 53, 69, 0.1);
+    }
+
+    .do-list h4, .dont-list h4 {
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .do-list h4 {
+        color: var(--accent);
+    }
+
+    .dont-list h4 {
+        color: #dc3545;
+    }
+
+    .do-list ul, .dont-list ul {
+        list-style: none;
+    }
+
+    .do-list li, .dont-list li {
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    /* Newsletter Section */
+    .newsletter-section {
+        padding: 5rem 2rem;
+        background: linear-gradient(135deg, var(--background), #f0f9f4);
+    }
+
+    .newsletter-container {
+        max-width: 600px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .newsletter-form {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .newsletter-form input {
+        flex: 1;
+        min-width: 250px;
+        padding: 1rem 1.5rem;
+        border: 2px solid transparent;
+        border-radius: 50px;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .newsletter-form input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(64, 145, 108, 0.1);
+    }
+
+    .newsletter-form button {
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>EcoVision</h1>
+        <p>Smart Waste Management for a Sustainable Future</p>
+        <button class="btn btn-primary">Learn More</button>
+    </div>
+</section>
+
+<section class="calculator-section">
+    <div class="container">
+        <h2 class="section-title">Waste Impact Calculator</h2>
+        <p class="section-subtitle">See how your waste choices impact the environment</p>
+        
+        <div class="calculator-container">
+            <div class="calculator-grid">
+                <div class="calculator-item">
+                    <label for="plastic">Plastic (kg)</label>
+                    <input type="number" id="plastic" placeholder="0">
+                </div>
+                <div class="calculator-item">
+                    <label for="paper">Paper (kg)</label>
+                    <input type="number" id="paper" placeholder="0">
+                </div>
+                <div class="calculator-item">
+                    <label for="metal">Metal (kg)</label>
+                    <input type="number" id="metal" placeholder="0">
+                </div>
+                <div class="calculator-item">
+                    <label for="organic">Organic (kg)</label>
+                    <input type="number" id="organic" placeholder="0">
+                </div>
+            </div>
+            
+            <div class="calculator-result">
+                <h3>Carbon Footprint</h3>
+                <div class="result-number" id="carbon-result">0</div>
+                <div class="result-unit">kg CO₂</div>
+                <div class="result-impact">Impact equivalent to driving <span id="km-result">0</span> km</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="recycling-guide">
+    <div class="container">
+        <h2 class="section-title">Recycling Guide</h2>
+        <p class="section-subtitle">Learn how to properly recycle different materials</p>
+        
+        <div class="material-categories">
+            <button class="material-btn active" onclick="showMaterial('plastic')">
+                <i class="fas fa-cubes"></i> Plastic
+            </button>
+            <button class="material-btn" onclick="showMaterial('paper')">
+                <i class="fas fa-newspaper"></i> Paper
+            </button>
+            <button class="material-btn" onclick="showMaterial('metal')">
+                <i class="fas fa-bars"></i> Metal
+            </button>
+            <button class="material-btn" onclick="showMaterial('glass')">
+                <i class="fas fa-wine-glass"></i> Glass
+            </button>
+        </div>
+        
+        <div class="material-info active" id="plastic-info">
+            <div class="material-card">
+                <h3><i class="fas fa-cubes"></i> Plastic Recycling</h3>
+                <p>Plastic waste is one of the biggest environmental challenges. By recycling plastic, you help reduce landfill waste and save energy.</p>
+                <div class="do-dont">
+                    <div class="do-list">
+                        <h4><i class="fas fa-check-circle"></i> DO</h4>
+                        <ul>
+                            <li>Rinse containers before recycling</li>
+                            <li>Separate by plastic type (1-7)</li>
+                            <li>Remove labels if possible</li>
+                            <li>Flatten bottles to save space</li>
+                        </ul>
+                    </div>
+                    <div class="dont-list">
+                        <h4><i class="fas fa-times-circle"></i> DON'T</h4>
+                        <ul>
+                            <li>Mix with hazardous materials</li>
+                            <li>Leave caps on bottles</li>
+                            <li>Put plastic bags in bins</li>
+                            <li>Recycle food-contaminated items</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="material-info" id="paper-info">
+            <div class="material-card">
+                <h3><i class="fas fa-newspaper"></i> Paper Recycling</h3>
+                <p>Paper is one of the easiest materials to recycle and can be reused many times.</p>
+                <div class="do-dont">
+                    <div class="do-list">
+                        <h4><i class="fas fa-check-circle"></i> DO</h4>
+                        <ul>
+                            <li>Keep paper clean and dry</li>
+                            <li>Bundle newspapers and magazines</li>
+                            <li>Include cardboard boxes</li>
+                            <li>Remove plastic windows from envelopes</li>
+                        </ul>
+                    </div>
+                    <div class="dont-list">
+                        <h4><i class="fas fa-times-circle"></i> DON'T</h4>
+                        <ul>
+                            <li>Include wet or greasy paper</li>
+                            <li>Mix with plastic or foil</li>
+                            <li>Include carbon paper</li>
+                            <li>Put shredded paper in bins</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="material-info" id="metal-info">
+            <div class="material-card">
+                <h3><i class="fas fa-bars"></i> Metal Recycling</h3>
+                <p>Recycling metal is highly valuable as metals can be recycled indefinitely without losing quality.</p>
+                <div class="do-dont">
+                    <div class="do-list">
+                        <h4><i class="fas fa-check-circle"></i> DO</h4>
+                        <ul>
+                            <li>Rinse cans and containers</li>
+                            <li>Keep metals separate if possible</li>
+                            <li>Include aluminum foil and trays</li>
+                            <li>Crush cans to save space</li>
+                        </ul>
+                    </div>
+                    <div class="dont-list">
+                        <h4><i class="fas fa-times-circle"></i> DON'T</h4>
+                        <ul>
+                            <li>Mix with other materials</li>
+                            <li>Include paint cans</li>
+                            <li>Put in food-contaminated state</li>
+                            <li>Include hazardous metal items</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="material-info" id="glass-info">
+            <div class="material-card">
+                <h3><i class="fas fa-wine-glass"></i> Glass Recycling</h3>
+                <p>Glass can be recycled infinitely without any loss of quality or purity.</p>
+                <div class="do-dont">
+                    <div class="do-list">
+                        <h4><i class="fas fa-check-circle"></i> DO</h4>
+                        <ul>
+                            <li>Rinse thoroughly before recycling</li>
+                            <li>Remove metal lids and caps</li>
+                            <li>Keep clear and colored glass separate</li>
+                            <li>Place in designated glass bins</li>
+                        </ul>
+                    </div>
+                    <div class="dont-list">
+                        <h4><i class="fas fa-times-circle"></i> DON'T</h4>
+                        <ul>
+                            <li>Include window panes or mirrors</li>
+                            <li>Mix with ceramics or pottery</li>
+                            <li>Include light bulbs</li>
+                            <li>Leave caps or lids on bottles</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="newsletter-section">
+    <div class="newsletter-container">
+        <h2>Stay Updated</h2>
+        <p>Subscribe to our newsletter for waste management tips and environmental news</p>
+        <form class="newsletter-form" onsubmit="return false;">
+            <input type="email" placeholder="Your email" required>
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+    </div>
+</section>
+
+<script>
+function showMaterial(material) {
+    // Hide all material infos
+    document.querySelectorAll('.material-info').forEach(el => {
+        el.classList.remove('active');
+    });
+    // Remove active class from all buttons
+    document.querySelectorAll('.material-btn').forEach(el => {
+        el.classList.remove('active');
+    });
+    // Show selected material
+    document.getElementById(material + '-info').classList.add('active');
+    // Add active class to clicked button
+    event.target.closest('.material-btn').classList.add('active');
+}
+
+function calculateImpact() {
+    const plastic = parseFloat(document.getElementById('plastic').value) || 0;
+    const paper = parseFloat(document.getElementById('paper').value) || 0;
+    const metal = parseFloat(document.getElementById('metal').value) || 0;
+    const organic = parseFloat(document.getElementById('organic').value) || 0;
+    
+    // Carbon footprint calculation (kg CO2)
+    const carbonFootprint = (plastic * 3.5) + (paper * 1.5) + (metal * 2.5) + (organic * 0.5);
+    const kmEquivalent = (carbonFootprint / 0.2).toFixed(1);
+    
+    document.getElementById('carbon-result').textContent = carbonFootprint.toFixed(1);
+    document.getElementById('km-result').textContent = kmEquivalent;
+}
+
+// Add event listeners to calculator inputs
+document.getElementById('plastic').addEventListener('change', calculateImpact);
+document.getElementById('paper').addEventListener('change', calculateImpact);
+document.getElementById('metal').addEventListener('change', calculateImpact);
+document.getElementById('organic').addEventListener('change', calculateImpact);
+</script>
+{% endblock %}
